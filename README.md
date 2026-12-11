@@ -18,19 +18,30 @@
 - **Multi-Language Support:** Deep AST-based analysis for Python, and lexical flow analysis for JavaScript/TypeScript.
 
 ## 📊 Performance & Benchmarks
-- **Accuracy:** 100% F1-Score on the custom benchmark suite (124 cases: 62 vulnerable, 62 safe).
+- **Accuracy:** 100% precision / recall / F1 on the custom benchmark suite (**141 cases: 70 vulnerable, 71 safe**, including 8 hard cases, 0 extra findings in vulnerable cases).
+- **Methodology:** Safe cases are scored strictly (any finding counts as a false positive); results are reported as TP/FN/FP/TN overall, per rule family, and with an extra-findings count so subset scoring cannot inflate the result.
 - **Speed:** Scans 3,000 synthetic files in **4.9 seconds** with a peak memory usage of just **35 MB**.
 - **Testing:** 258 unit tests passing (including mutation testing).
+
+## 🧾 Example Report (redacted)
+Against DataDog's intentionally vulnerable Flask RealWorld fork (77 files), NEXUS reported **20 findings: 3 Critical, 5 High, 1 Medium, 11 Low**, including two cross-file SQL injection flows traced from the HTTP route to the database call (`VALIDATED`), an authenticated path traversal, and a Docker socket mount (`CONFIRMED`). Test/documentation credential noise is automatically downgraded, and every finding ships with its confidence tier and proof.
+
+## 🗂️ Rule Families
+- `FLOW-*` — Taint flows from user input to dangerous sinks (command execution, SQL, path traversal, XSS, SSRF, argument injection, and more).
+- `SEC-*` — Hardcoded secrets and credentials, with entropy checks and redaction.
+- `CFG-*` — Dangerous configuration (debug mode, CORS, cookies, Docker/Kubernetes, secret keys).
+- `MAL-*` — Malicious-code patterns (dynamic execution, obfuscation, exfiltration shapes).
+- `DEP-*` — Vulnerable dependencies via OSV.dev, with reachability context.
 
 ## 🛡️ Real-World Impact
 NEXUS has been used to audit major open-source projects, demonstrating its ability to trace complex data flows in production code:
 
 - **Apache Superset:** Traced a Server-Side Template Injection (SSTI) flow to `env.from_string()`. The Apache Security Team reviewed the finding and confirmed it was mitigated by their `SandboxedEnvironment`. This interaction directly led to a new context-aware sandboxing rule in NEXUS to reduce false positives.
-- **Home Assistant:** Flagged a potential CI/CD hardening issue (Docker Socket mount) in their GitHub Actions workflow. I followed the responsible disclosure process, and after a review of the architecture by the maintainers, I was officially credited in the security advisory. 
+- **Home Assistant:** Flagged a potential CI/CD hardening issue (Docker Socket mount) in their GitHub Actions workflow. I followed the responsible disclosure process, and after a review of the architecture by the maintainers, I was officially credited in the security advisory.
   - 🔗 [Security Advisory GHSA-qfvf-xjwc-6j59](https://github.com/home-assistant/core/security/advisories/GHSA-qfvf-xjwc-6j59)
 
 ## 🔒 Source Code Availability
-**The source code of NEXUS is private** to protect intellectual property. 
+**The source code of NEXUS is private** to protect intellectual property.
 However, I am happy to grant read-only access to security teams, recruiters, or engineers for review purposes under a Non-Disclosure Agreement (NDA), or provide a compiled binary/executable for blind testing.
 
 ## 👨‍💻 Author
