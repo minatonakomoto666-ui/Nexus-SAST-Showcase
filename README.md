@@ -37,8 +37,7 @@ Against DataDog's intentionally vulnerable Flask RealWorld fork (77 files), NEXU
 NEXUS has been used to audit major open-source projects, demonstrating its ability to trace complex data flows in production code:
 
 - **Apache Superset:** Traced a Server-Side Template Injection (SSTI) flow to `env.from_string()`. The Apache Security Team reviewed the finding and confirmed it was mitigated by their `SandboxedEnvironment`. This interaction directly led to a new context-aware sandboxing rule in NEXUS to reduce false positives.
-- **Home Assistant:** Flagged a potential CI/CD hardening issue (Docker Socket mount) in their GitHub Actions workflow. I followed the responsible disclosure process, and after a review of the architecture by the maintainers, I was officially credited in the security advisory.
-  - 🔗 [Security Advisory GHSA-qfvf-xjwc-6j59](https://github.com/home-assistant/core/security/advisories/GHSA-qfvf-xjwc-6j59)
+- **Home Assistant:** Flagged a Docker Socket mount in a GitHub Actions workflow. Honest outcome: it was a **false positive** — the maintainers clarified it was intended design for their ephemeral runners. That lesson became a context-aware rule in NEXUS: findings in auto-generated files (e.g. `.lock.yml`) are now retired with an audited `REJECTED` verdict instead of reported.
 
 ## 🔒 Source Code Availability
 **The source code of NEXUS is private** to protect intellectual property.
